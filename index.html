@@ -95,6 +95,43 @@ body {
 <link rel="manifest" href="index.manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Village maths">
+<script>
+/* Bande libre sous le jeu quand l'hébergeur colle un badge en bas de la page (Netlify, offre gratuite) :
+   le jeu se dessine au-dessus du badge, qui ne cache plus aucune touche. Sans badge, rien ne change. */
+(function () {
+	var objet = window, d = null;
+	while (objet && !(d = Object.getOwnPropertyDescriptor(objet, 'innerHeight'))) { objet = Object.getPrototypeOf(objet); }
+	if (!d || !d.get || !window.MutationObserver) { return; }
+	var bande = 0, suivi = null;
+	function mesurer() {
+		var f = document.querySelector('#nl-badge-frame, iframe[title="Powered by Netlify"]');
+		var h = 0;
+		if (f) {
+			if (f !== suivi) {
+				suivi = f;
+				new MutationObserver(mesurer).observe(f, {attributes: true});
+			}
+			var vrai = d.get.call(window), r = f.getBoundingClientRect(), s = getComputedStyle(f);
+			if (r.width > 0 && r.height > 0 && r.bottom >= vrai - 2 && s.display !== 'none' && s.visibility !== 'hidden') {
+				h = Math.round(vrai - r.top);
+			}
+		}
+		if (h > 120) { h = bande > 0 ? bande : 64; }   /* badge ouvert en grande carte : la bande ne grandit pas */
+		bande = Math.max(0, h);
+		window.villageBandeBas = bande;
+	}
+	try {
+		Object.defineProperty(window, 'innerHeight', {
+			configurable: true, enumerable: true,
+			get: function () { return d.get.call(window) - bande; },
+			set: function () {}
+		});
+	} catch (e) { return; }
+	new MutationObserver(mesurer).observe(document.documentElement, {childList: true, subtree: true});
+	window.addEventListener('resize', mesurer);
+	window.addEventListener('load', mesurer);
+})();
+</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -113,7 +150,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":35942512,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":35942720,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
