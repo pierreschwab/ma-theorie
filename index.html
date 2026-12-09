@@ -96,6 +96,16 @@ body {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Village maths">
 <script>
+/* Retour de la connexion avec le compte de l'école : ce que Google a écrit après le « # » de l'adresse est rangé
+   dans la mémoire de l'onglet et retiré de l'adresse affichée, avant même que le jeu soit chargé. */
+(function () {
+	var h = window.location.hash || '';
+	if (!/[#&]state=/.test(h) || !/[#&](access_token|error)=/.test(h)) { return; }
+	try { sessionStorage.setItem('village_compte_retour', h); } catch (e) { return; }
+	try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+})();
+</script>
+<script>
 /* Bande libre sous le jeu quand l'hébergeur colle un badge en bas de la page (Netlify, offre gratuite) :
    le jeu se dessine au-dessus du badge, qui ne cache plus aucune touche. Sans badge, rien ne change. */
 (function () {
@@ -150,7 +160,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":35942720,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":35950724,"index.wasm":37700666},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
